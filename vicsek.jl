@@ -24,20 +24,18 @@ function vicsek_network(A, n_steps, η, n_save)
 end
 
 N        = 4000
-p_values = 10 .^ range(-4, 0, length=100)
+p_values = 10 .^ range(-6, 0, length=250)
 n_steps  = 1e6
 n_save   = 1000
 η = parse(Float64, ARGS[1])
-k = parse(Int64, ARGS[2])
-directory = ARGS[3]
-
+directory = ARGS[2]
 
 n_rows = length(n_save:n_save:n_steps)          # rows that vicsek_network returns
 r_all  = zeros(n_rows, length(p_values))        # column i = r(t) for p_values[i]
 r_mean = zeros(length(p_values))
 
 Threads.@threads :greedy for i in reverse(eachindex(p_values))   # heaviest p first
-    g    = watts_strogatz(N,k, p_values[i])
+    g    = erdos_renyi(N, p_values[i])
     A    = adjacency_matrix(g, Float64)
     _, r = vicsek_network(A, n_steps, η, n_save)
 
